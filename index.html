@@ -169,7 +169,10 @@ h3.sec{text-align:left;margin:14px 0 6px;font-size:20px}
   <p id="iosHint" style="display:none;font-size:15px;margin:6px 0">Get the app: tap <b>Share</b> then <b>Add to Home Screen</b>.</p>
 </div>
 <script>
-try{if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js')}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>{try{r.update()}catch(e){}});
+ let pending=false;const go=()=>{if(window.lakeBusy&&window.lakeBusy()){pending=true;return}location.reload()};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)go()});
+ setInterval(()=>{if(pending&&!(window.lakeBusy&&window.lakeBusy()))location.reload()},2000)}}catch(e){}
 (function(){const box=document.getElementById('installBox'),btn=document.getElementById('installBtn'),ios=document.getElementById('iosHint');
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
 if(standalone)return;let ev=null;
@@ -402,8 +405,9 @@ function musicInit(){if(!M.ok||M.ready)return;M.ready=1;
   bar++},'1m');
  Tone.Transport.bpm.value=118;M.loop.start(0)}
 // ---- iPad / iPhone / tablet audio fixes ----
-// 1) play even when the iPad's silent switch is on (Safari 16.4+)
-try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+// 1) follow the device: silent switch on or volume at 0 = no sound (Safari 16.4+)
+try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+window.lakeBusy=()=>mode==='play'||mode==='asking';
 // 2) unlock audio on the very first touch (needed on iOS: sound must start inside a tap)
 let audioUnlocked=false;
 function unlockAudio(){if(!M.ok)return;try{const ctx=Tone.getContext().rawContext;
