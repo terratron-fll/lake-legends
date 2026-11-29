@@ -164,7 +164,7 @@ h3.sec{text-align:left;margin:14px 0 6px;font-size:20px}
         <div class="safe"><b>Safe: native lily pads</b>Big, round, with a slit. Land on them!</div>
         <div class="danger"><b>Danger: frogbit pads</b>Small, in clumps, purple underneath. They sink!</div>
         <div class="danger"><b>Spot-it forks</b>Real photo. Invader? Go HIGH. Native? Stay LOW. Wrong path = trapdoor.</div>
-        <div class="danger"><b>Everything costs energy</b>You start with ⚡150. Running and jumping slowly use up energy: about ⚡1 for every 3 jumps. Getting hit loses ⚡10. Falling in the lake or taking a wrong Spot-it path loses ⚡20. Coins are only worth ⚡1. <b>At ⚡0 you freeze</b> until you earn more. <b>Earn it back by learning:</b> the "Answer a question" button (top right, or Q key) pays ⚡10 per right answer, Spotter checks pay ⚡20 per right answer, and the Spotter Test pays up to ⚡150!</div>
+        <div class="danger"><b>Everything costs energy</b>You start with ⚡150. Running and jumping slowly use up energy: about ⚡1 for every 2 jumps. Losing a heart (getting hit, falling in the lake or taking a wrong Spot-it path) loses ⚡8. Coins are only worth ⚡1. <b>At ⚡0 you freeze</b> until you earn more. <b>Earn it back by learning:</b> the "Answer a question" button (top right, or Q key) pays ⚡10 per right answer, Spotter checks pay ⚡20 per right answer, and the Spotter Test pays up to ⚡150!</div>
         <div><b>Controls</b>Arrows or A/D to run, Space or W to jump. <b>Press jump again in the air to DOUBLE JUMP!</b> Phone: on-screen buttons.</div>
       </div>
       <button class="btn" id="playBtn">Play</button>
@@ -538,7 +538,7 @@ function hurt(cause,extra){if(P.inv>0||mode!=='play')return;
  if(run.bounce>0&&['water','frog','raft','log','trap'].includes(cause)){run.bounce--;P.inv=1.3;P.y=WL-8;P.vy=-1150;P.jumps=0;P.trapMsg=null;splash(P.x,WL,'#7fe3ff',22);toast('Your brook trout pushed you back up! '+(extra||LESSON[cause]||''),'good',2800);return}
  if(run.shield>0){run.shield--;P.inv=1.3;shake=.2;try{sfx.good()}catch(e){}const ck2=CAUSE_SP[cause]||(cause==='trap'&&P.trapK);toast('Lily shield saved you! '+(extra||LESSON[cause]||''),'good',2800);if(ck2){run.met.add(ck2);showFlash(ck2,'Shield saved you: '+S[ck2].n,false)}
   if(['water','frog','raft','log','trap'].includes(cause)){P.y=WL-8;P.vy=-1150;P.jumps=0;P.trapMsg=null;splash(P.x,WL,'#a8f0c6',20)}else if(cause==='wave'){wave.x=P.x-650}renderPows();return}run.falls++;run.hearts--;sfx.bad();shake=.4;splash(P.x,Math.min(P.y,WL),cause==='wave'?'#6fbf3a':'#cfefff',22);
- const loss=Math.min(st.funds,['water','frog','raft','log','trap'].includes(cause)?20:10);st.funds-=loss;run.lost+=loss;save();if(loss)popTxt('-⚡'+loss);$('hCoins').textContent='⚡'+st.funds;
+ const loss=Math.min(st.funds,8);st.funds-=loss;run.lost+=loss;save();if(loss)popTxt('-⚡'+loss);$('hCoins').textContent='⚡'+st.funds;
  toast((extra||LESSON[cause]||LESSON.water)+(loss?' Lost ⚡'+loss+'.':'')+(run.hearts>0?' Hearts left: '+run.hearts:''),'bad',3200);
  const ck=CAUSE_SP[cause]||(cause==='trap'&&P.trapK);if(ck){run.met.add(ck);showFlash(ck,cause==='trap'?'Wrong path: '+S[ck].n:'Watch out: '+S[ck].n,false)}
  if(run.hearts<=0){mode='over';setTimeout(()=>failLevel(cause),900);return}
@@ -579,13 +579,13 @@ function step(dt){{const before=dayInfo().phase;st.dayT=((st.dayT||0)+dt)%CYC;co
  const acc=P.ground?2600:1500;if(dir){P.vx+=dir*acc*dt;P.face=dir}else{const f=P.ground?2200:500;P.vx-=Math.sign(P.vx)*Math.min(Math.abs(P.vx),f*dt)}
  P.vx=Math.max(-maxv,Math.min(maxv,P.vx));
  if(P.buf>0)P.buf-=dt;if(P.coy>0)P.coy-=dt;
- if(P.buf>0&&(P.ground||P.coy>0)){P.vy=-JV*(run.boost>0?1.12:1);P.ground=null;P.coy=0;P.buf=0;P.jumps=1;sfx.jump();drain(.375)}
- else if(P.buf>0&&P.jumps<(run.triple>0?3:2)&&!P.ground){P.vy=-J2*(run.boost>0?1.1:1);P.jumps++;P.buf=0;drain(.375);P.flip=.4;rings.push({x:P.x,y:P.y,t:0});splash(P.x,P.y,'#ffffffcc',14);sfx.jump(1);if(!st.djTip){st.djTip=1;save();toast('DOUBLE JUMP!','good',1200)}}
+ if(P.buf>0&&(P.ground||P.coy>0)){P.vy=-JV*(run.boost>0?1.12:1);P.ground=null;P.coy=0;P.buf=0;P.jumps=1;sfx.jump();drain(.65)}
+ else if(P.buf>0&&P.jumps<(run.triple>0?3:2)&&!P.ground){P.vy=-J2*(run.boost>0?1.1:1);P.jumps++;P.buf=0;drain(.65);P.flip=.4;rings.push({x:P.x,y:P.y,t:0});splash(P.x,P.y,'#ffffffcc',14);sfx.jump(1);if(!st.djTip){st.djTip=1;save();toast('DOUBLE JUMP!','good',1200)}}
  if(!keys.j&&P.jumps<=1&&P.vy<-280)P.vy+=GRAV*1.3*dt;if(P.flip>0)P.flip-=dt;
  P.vy+=GRAV*dt;if(P.vy>1400)P.vy=1400;
  // ride
  if(P.ground&&P.ground.dx)P.x+=P.ground.dx;
- P.x+=P.vx*dt;if(P.vx>0){run.runD=(run.runD||0)+P.vx*dt;if(run.runD>=1200){run.runD-=1200;spend(1)}}const py=P.y;P.y+=P.vy*dt;
+ P.x+=P.vx*dt;if(P.vx>0){run.runD=(run.runD||0)+P.vx*dt;if(run.runD>=600){run.runD-=600;spend(1)}}const py=P.y;P.y+=P.vy*dt;
  const was=P.ground;P.ground=null;
  if(P.vy>=0)for(const o of L.O){if(!o.solid||!o.w)continue;if(P.x+PW/2>o.x&&P.x-PW/2<o.x+o.w&&py<=o.y+2&&P.y>=o.y){P.y=o.y;P.vy=0;P.ground=o;P.jumps=0;
    if(o.t==='frog'&&!o.sink){o.sink=.001;if(!was||was!==o)sfx.bad()}if(o.t==='raft'&&!o.flip)o.flip=.001;
