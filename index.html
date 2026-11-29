@@ -155,7 +155,7 @@ h3.sec{text-align:left;margin:14px 0 6px;font-size:20px}
         <div class="safe"><b>Safe: native lily pads</b>Big, round, with a slit. Land on them!</div>
         <div class="danger"><b>Danger: frogbit pads</b>Small, in clumps, purple underneath. They sink!</div>
         <div class="danger"><b>Spot-it forks</b>Real photo. Invader? Go HIGH. Native? Stay LOW. Wrong path = trapdoor.</div>
-        <div class="danger"><b>Everything costs energy</b>Each jump costs ⚡2. Running costs ⚡1 every step or two. Getting hit loses ⚡10. Falling in the lake or taking a wrong Spot-it path loses ⚡20. Coins are only worth ⚡1. <b>At ⚡0 you freeze</b> until you earn more. <b>Earn it back by learning:</b> the "Answer a question" button (top right, or Q key) pays ⚡10 per right answer, Spotter checks pay ⚡20 per right answer, and the Spotter Test pays up to ⚡150!</div>
+        <div class="danger"><b>Everything costs energy</b>You start with ⚡150. Each jump costs ⚡1. Running costs ⚡1 every few steps. Getting hit loses ⚡10. Falling in the lake or taking a wrong Spot-it path loses ⚡20. Coins are only worth ⚡1. <b>At ⚡0 you freeze</b> until you earn more. <b>Earn it back by learning:</b> the "Answer a question" button (top right, or Q key) pays ⚡10 per right answer, Spotter checks pay ⚡20 per right answer, and the Spotter Test pays up to ⚡150!</div>
         <div><b>Controls</b>Arrows or A/D to run, Space or W to jump. <b>Press jump again in the air to DOUBLE JUMP!</b> Phone: on-screen buttons.</div>
       </div>
       <button class="btn" id="playBtn">Play</button>
@@ -357,7 +357,7 @@ function drawSp(c,k,r,face){if(PH[k]){const R=r*1.1;c.save();c.beginPath();c.arc
 
 for(const k of ['snail','zebra','flea','pike','trout','turtle','ellip'])delete S[k];
 // ---------- save ----------
-let st={funds:0,best:{},stars:{},done:{},skins:['blue'],skin:'blue',seen:[],muted:0,mast:{},intro:{},tests:[],certName:'',inv:{hint:1,heart:1,boost:1},up:{},hats:['cap'],hat:'cap',trails:['none'],trail:'none',pets:[],pet:''};
+let st={funds:150,best:{},stars:{},done:{},skins:['blue'],skin:'blue',seen:[],muted:0,mast:{},intro:{},tests:[],certName:'',inv:{hint:1,heart:1,boost:1},up:{},hats:['cap'],hat:'cap',trails:['none'],trail:'none',pets:[],pet:''};
 try{for(const key of['murkyDive','lakeDash']){const o=JSON.parse(localStorage.getItem(key)||'{}');if(o.seen)st.seen=[...new Set([...st.seen,...o.seen])]}}catch(e){}
 try{st=Object.assign(st,JSON.parse(localStorage.getItem('lakeParkour')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('lakeParkour',JSON.stringify(st))}catch(e){}};
@@ -540,13 +540,13 @@ function step(dt){{const before=dayInfo().phase;st.dayT=((st.dayT||0)+dt)%CYC;co
  const acc=P.ground?2600:1500;if(dir){P.vx+=dir*acc*dt;P.face=dir}else{const f=P.ground?2200:500;P.vx-=Math.sign(P.vx)*Math.min(Math.abs(P.vx),f*dt)}
  P.vx=Math.max(-maxv,Math.min(maxv,P.vx));
  if(P.buf>0)P.buf-=dt;if(P.coy>0)P.coy-=dt;
- if(P.buf>0&&(P.ground||P.coy>0)){P.vy=-JV*(run.boost>0?1.12:1);P.ground=null;P.coy=0;P.buf=0;P.jumps=1;sfx.jump();spend(2)}
- else if(P.buf>0&&P.jumps<(run.triple>0?3:2)&&!P.ground){P.vy=-J2*(run.boost>0?1.1:1);P.jumps++;P.buf=0;spend(2);P.flip=.4;rings.push({x:P.x,y:P.y,t:0});splash(P.x,P.y,'#ffffffcc',14);sfx.jump(1);if(!st.djTip){st.djTip=1;save();toast('DOUBLE JUMP!','good',1200)}}
+ if(P.buf>0&&(P.ground||P.coy>0)){P.vy=-JV*(run.boost>0?1.12:1);P.ground=null;P.coy=0;P.buf=0;P.jumps=1;sfx.jump();spend(1)}
+ else if(P.buf>0&&P.jumps<(run.triple>0?3:2)&&!P.ground){P.vy=-J2*(run.boost>0?1.1:1);P.jumps++;P.buf=0;spend(1);P.flip=.4;rings.push({x:P.x,y:P.y,t:0});splash(P.x,P.y,'#ffffffcc',14);sfx.jump(1);if(!st.djTip){st.djTip=1;save();toast('DOUBLE JUMP!','good',1200)}}
  if(!keys.j&&P.jumps<=1&&P.vy<-280)P.vy+=GRAV*1.3*dt;if(P.flip>0)P.flip-=dt;
  P.vy+=GRAV*dt;if(P.vy>1400)P.vy=1400;
  // ride
  if(P.ground&&P.ground.dx)P.x+=P.ground.dx;
- P.x+=P.vx*dt;if(P.vx>0){run.runD=(run.runD||0)+P.vx*dt;if(run.runD>=300){run.runD-=300;spend(1)}}const py=P.y;P.y+=P.vy*dt;
+ P.x+=P.vx*dt;if(P.vx>0){run.runD=(run.runD||0)+P.vx*dt;if(run.runD>=600){run.runD-=600;spend(1)}}const py=P.y;P.y+=P.vy*dt;
  const was=P.ground;P.ground=null;
  if(P.vy>=0)for(const o of L.O){if(!o.solid||!o.w)continue;if(P.x+PW/2>o.x&&P.x-PW/2<o.x+o.w&&py<=o.y+2&&P.y>=o.y){P.y=o.y;P.vy=0;P.ground=o;P.jumps=0;
    if(o.t==='frog'&&!o.sink){o.sink=.001;if(!was||was!==o)sfx.bad()}if(o.t==='raft'&&!o.flip)o.flip=.001;
