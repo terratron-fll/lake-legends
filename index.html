@@ -125,6 +125,7 @@ h3.sec{text-align:left;margin:14px 0 6px;font-size:20px}
 .donate .small{display:block;margin-top:6px}
 #askBtn{position:absolute;right:8px;top:8px;z-index:3;display:none;background:#ffc83d;color:#2a1300;border:3px solid #fff;border-radius:14px;padding:8px 14px;font:700 15px/1.15 Fredoka,sans-serif;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #b3861a}
 @media (max-height:520px){#boat .panel{padding:10px 14px}#boat h2{display:none}#boat .top{margin:0}#bCv{height:calc(100vh - 175px)!important;min-height:150px}#boat p{margin:4px 0!important;font-size:14px}#boat .bsteps{margin:2px 0 6px}}
+#hCoins.lowE{color:#ff5a5a!important;animation:lowE .7s infinite}@keyframes lowE{50%{opacity:.35}}
 .bsteps{display:flex;gap:8px;justify-content:center;margin:4px 0 8px}.bsteps span{padding:4px 12px;border-radius:999px;background:#e9eef2;color:#55606b;font-weight:600;font-size:14px}.bsteps span.now{background:#ff8a3d;color:#fff}.bsteps span.ok{background:#35b36b;color:#fff}
 #askBtn small{font-weight:600;font-size:12px}
 #askBtn.on{display:block}
@@ -573,7 +574,7 @@ function step(dt){{const before=dayInfo().phase;st.dayT=((st.dayT||0)+dt)%CYC;co
   if(o.t==='log'){if(P.ground===o){o.y=Math.min(o.y0+34,o.y+dt*28);if(o.y>=o.y0+34&&!o.warned){o.warned=1}}else o.y=Math.max(o.y0,o.y-dt*20);o.solid=o.y<o.y0+33}
   if(o.t==='snail'){o.x+=o.v*dt;if(o.x<o.min||o.x>o.max)o.v*=-1;o.rot=(o.rot||0)+o.v*dt/o.r}}
  // input
- const broke=st.funds<=0;$('askBtn').classList.toggle('pulse',broke);if(broke){P.buf=0;if(!run.brokeTip){run.brokeTip=1;try{sfx.bad()}catch(e){}}}else run.brokeTip=0;
+ const broke=st.funds<=0;const low=st.funds<=6;$('askBtn').classList.toggle('pulse',broke||low);$('hCoins').classList.toggle('lowE',low);if(low&&!broke&&!run.lowWarned){run.lowWarned=1;try{sfx.bad()}catch(e){}toast('Low energy! Only ⚡'+st.funds+' left. Tap "Answer a question" to earn more before you freeze!','bad',3600)}else if(!low)run.lowWarned=0;if(broke){P.buf=0;if(!run.brokeTip){run.brokeTip=1;try{sfx.bad()}catch(e){}}}else run.brokeTip=0;
  const left=keys.l&&!broke,right=keys.r&&!broke,dir=(right?1:0)-(left?1:0);const maxv=MAXV*(P.slow>0?.55:1)*(run.boost>0?1.35:1);
  const acc=P.ground?2600:1500;if(dir){P.vx+=dir*acc*dt;P.face=dir}else{const f=P.ground?2200:500;P.vx-=Math.sign(P.vx)*Math.min(Math.abs(P.vx),f*dt)}
  P.vx=Math.max(-maxv,Math.min(maxv,P.vx));
