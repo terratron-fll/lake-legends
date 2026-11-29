@@ -358,10 +358,12 @@ function drawSp(c,k,r,face){if(PH[k]){const R=r*1.1;c.save();c.beginPath();c.arc
 for(const k of ['snail','zebra','flea','pike','trout','turtle','ellip'])delete S[k];
 // ---------- save ----------
 let st={funds:150,best:{},stars:{},done:{},skins:['blue'],skin:'blue',seen:[],muted:0,mast:{},intro:{},tests:[],certName:'',inv:{hint:1,heart:1,boost:1},up:{},hats:['cap'],hat:'cap',trails:['none'],trail:'none',pets:[],pet:''};
+const ST0=JSON.stringify(st);
 try{for(const key of['murkyDive','lakeDash']){const o=JSON.parse(localStorage.getItem(key)||'{}');if(o.seen)st.seen=[...new Set([...st.seen,...o.seen])]}}catch(e){}
 try{st=Object.assign(st,JSON.parse(localStorage.getItem('lakeParkour')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('lakeParkour',JSON.stringify(st))}catch(e){}};
-if(!st.start150){st.start150=1;if(st.funds<150)st.funds=150;save()}
+// one-time fresh start for everyone: wipe old progress, start with 150 energy
+if(!st.freshV2){st=Object.assign(JSON.parse(ST0),{freshV2:1});save()}
 const upl=id=>(st.up&&st.up[id])||0;
 const pdur=()=>upl('long')?45:30;
 const POW=[{id:'hint',n:'Free answer',s:'Answer',d:'Shows the right path at the next Spot-it fork.',cost:40},{id:'heart',n:'Extra heart',s:'+Heart',d:'+1 heart right now (up to 5).',cost:60},{id:'boost',n:'Speed boost',s:'Boost',d:'Run faster and jump higher for 30 seconds.',cost:50},{id:'shield',n:'Lily shield',s:'Shield',d:'Blocks one hit. Bounces you out of the water.',cost:70},{id:'freeze',n:'Wave freeze',s:'Freeze',d:'The Green Wave stops for 10 seconds.',cost:60},{id:'magnet',n:'Coin magnet',s:'Magnet',d:'Pulls in coins and cards for 30 seconds.',cost:40},{id:'triple',n:'Triple jump',s:'Triple',d:'Jump 3 times in the air for 30 seconds.',cost:60},{id:'flag',n:'Checkpoint flag',s:'Flag',d:'Place your own checkpoint where you stand.',cost:50}];
