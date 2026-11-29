@@ -124,6 +124,8 @@ h3.sec{text-align:left;margin:14px 0 6px;font-size:20px}
 .donate a:focus-visible{outline:3px solid #2b8fd6;outline-offset:2px}
 .donate .small{display:block;margin-top:6px}
 #askBtn{position:absolute;right:8px;top:8px;z-index:3;display:none;background:#ffc83d;color:#2a1300;border:3px solid #fff;border-radius:14px;padding:8px 14px;font:700 15px/1.15 Fredoka,sans-serif;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #b3861a}
+@media (max-height:520px){#boat .panel{padding:10px 14px}#boat h2{display:none}#boat .top{margin:0}#bCv{height:calc(100vh - 175px)!important;min-height:150px}#boat p{margin:4px 0!important;font-size:14px}#boat .bsteps{margin:2px 0 6px}}
+.bsteps{display:flex;gap:8px;justify-content:center;margin:4px 0 8px}.bsteps span{padding:4px 12px;border-radius:999px;background:#e9eef2;color:#55606b;font-weight:600;font-size:14px}.bsteps span.now{background:#ff8a3d;color:#fff}.bsteps span.ok{background:#35b36b;color:#fff}
 #askBtn small{font-weight:600;font-size:12px}
 #askBtn.on{display:block}
 #askBtn.pulse{animation:pulse .8s infinite}
@@ -213,6 +215,16 @@ if(/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacInte
       <canvas id="ckCv" style="width:100%;height:220px;display:block;border-radius:16px"></canvas>
       <div id="ckOpts" style="display:grid;gap:8px;margin-top:10px"></div>
       <p id="ckFb" style="min-height:2.6em;font-weight:600;margin:8px 0"></p>
+    </div></div>
+
+    <div class="ov" id="boat"><div class="panel" style="max-width:760px">
+      <div class="top"><span>Boat inspection</span><span id="bEarn" style="color:#a8741a;font-weight:700"></span></div>
+      <h2 style="margin:4px 0">Clean, Drain, Dry!</h2>
+      <div class="bsteps"><span id="bDot0">1 Clean</span><span id="bDot1">2 Drain</span><span id="bDot2">3 Dry</span></div>
+      <canvas id="bCv" style="width:100%;height:min(46vh,330px);display:block;border-radius:16px;touch-action:none;cursor:pointer"></canvas>
+      <p style="margin:8px 0 2px;font-weight:700"><span id="bStep"></span>: <span id="bDo"></span></p>
+      <p class="small" id="bWhy" style="margin:2px 0 8px"></p>
+      <button class="btn" id="bGo" style="display:none">Keep running</button>
     </div></div>
 
     <div class="ov" id="ask"><div class="panel">
@@ -410,7 +422,7 @@ function musicInit(){if(!M.ok||M.ready)return;M.ready=1;
 // ---- iPad / iPhone / tablet audio fixes ----
 // 1) follow the device: silent switch on or volume at 0 = no sound (Safari 16.4+)
 try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
-window.lakeBusy=()=>mode==='play'||mode==='asking';
+window.lakeBusy=()=>mode==='play'||mode==='asking'||mode==='boat';
 // 2) unlock audio on the very first touch (needed on iOS: sound must start inside a tap)
 let audioUnlocked=false;
 function unlockAudio(){if(!M.ok)return;try{const ctx=Tone.getContext().rawContext;
@@ -473,7 +485,7 @@ let W=0,H=0,DPR=1,Z=1;const WL=440;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;Z=Math.max(.5,Math.min(1.5,H/600,W/720))}
 const ro=new ResizeObserver(resize);ro.observe(cv);
 const $=id=>document.getElementById(id);
-const ovs=['start','levels','pause','res','shop','guide','experts','intro','check','test','ask'];
+const ovs=['start','levels','pause','res','shop','guide','experts','intro','check','test','ask','boat'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));$('pad').classList.toggle('on',id===''&&touchy);const pw=$('pows');if(pw)pw.classList.toggle('on',id==='');const ab=$('askBtn');if(ab)ab.classList.toggle('on',id==='');if(id==='')setTimeout(()=>{try{renderPows()}catch(e){}},0)}
 let tT=0;function toast(m,cls,ms){const t=$('toast');t.textContent=m;t.className='on'+(cls?' '+cls:'');clearTimeout(tT);tT=setTimeout(()=>t.className='',ms||2400)}
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -593,7 +605,7 @@ function step(dt){{const before=dayInfo().phase;st.dayT=((st.dayT||0)+dt)%CYC;co
   else if(o.t==='box'&&!o.got){if(Math.hypot(P.x-o.x,P.y-20-o.y)<36){o.got=1;splash(o.x,o.y,'#ffc83d',18);givePow('Mystery box!');if(upl('lucky'))setTimeout(()=>givePow('Lucky box bonus!'),1500)}}
   else if(o.t==='coin'&&!o.got){if(Math.hypot(P.x-o.x,P.y-20-o.y)<26){o.got=1;run.coins++;st.funds+=(upl('coin2')?2:1)+(st.pet==='chick'?1:0);sfx.coin();hud()}}
   else if(o.t==='card'&&!o.got){if(Math.hypot(P.x-o.x,P.y-20-o.y)<34){o.got=1;const pool=Object.keys(S).filter(k=>!run.cards.has(k));const k=pool.filter(k=>!seen.has(k))[0]||pool[Math.floor(Math.random()*pool.length)];run.cards.add(k);see(k);st.funds+=15;sfx.good();toast('Species card: '+S[k].n+'! '+S[k].f,'good',3400);run.met.add(k);showFlash(k,'New card: '+S[k].n,true);hud()}}
-  else if(o.t==='station'&&cp.x<o.x&&P.x>o.x){cp={x:o.x+20,y:WL-40};sfx.good();toast('Boat inspection station! Checkpoint saved. Experts say inspections are the #1 way to stop invaders.','good',2800);if(wave.x>o.x-900)wave.x=o.x-900}
+  else if(o.t==='station'&&cp.x<o.x&&P.x>o.x){cp={x:o.x+20,y:WL-40};sfx.good();toast('Boat inspection station! Checkpoint saved. Experts say inspections are the #1 way to stop invaders.','good',2800);if(wave.x>o.x-900)wave.x=o.x-900;if(!o.inspected){o.inspected=1;setTimeout(startBoat,350)}}
   else if(o.t==='hint'&&!o.shown&&P.x>o.x-200){o.shown=1;const H2={frog:'Watch out: small clumped frogbit pads (invader) sink! Jump only on big lily pads.',raft:'Puffy bladderwort rafts (invader) flip after a moment. Keep moving!',nut:'Spiky water chestnut nuts ahead. Do not touch!',pike:'Hydrilla shoots up out of the water. It grows super fast! Time your jumps.',flea:'Floating mats of curly-leaf pondweed (invader) tangle you and slow you down. Jump around them.',turtle:'Hop on the moving kayaks to get across!',boat:'Hop on the moving boat!',log:'Logs sink when you stand on them. Keep going!',dock:'Spiky water chestnut nuts roll along the dock, and milfoil tangles the posts. Jump!'};if(H2[o.k])toast(H2[o.k],'',2600);const hs=HAZ_SP[o.k]||[];hs.forEach(k=>run.met.add(k));if(hs[0]&&o.k!=='pads')showFlash(hs[0],S[hs[0]].n+' ahead!',S[hs[0]].inv?false:true)}
   else if(o.t==='fork'&&!o.done&&P.x>o.x+1000){o.done=1;o.hint=0;run.forks++;const s=S[o.k];see(o.k);sfx.good();toast('Correct path!','good',1400);run.met.add(o.k);master(o.k);showFlash(o.k,'Correct! '+s.n,true)}
   else if(o.t==='nest'&&P.x>o.x-30){win();return}}
@@ -763,6 +775,86 @@ function paintAll(root){root.querySelectorAll('canvas[data-k]').forEach(c=>paint
 function showLevels(){mode='menu';try{musicStop()}catch(e){}L=null;P=null;run=null;$('hLake').textContent='Lake Legends';$('lFunds').textContent='⚡'+st.funds+' energy';const ts=Object.values(st.stars).reduce((a,b)=>a+b,0);$('lStars').textContent=ts+' of '+LAKES.length*3+' stars';$('lMast').textContent='Mastered '+mastered()+'/'+Object.keys(S).length;
  $('lakeList').innerHTML=LAKES.map((L2,i)=>{const open=i===0||st.done[i-1];const s=st.stars[i]||0,b=st.best[i];return'<button class="lk" data-i="'+i+'" style="--a:'+L2.a+';--b:'+L2.b+'"'+(open?'':' disabled')+'>'+(i+1)+'. '+L2.n+'<small>'+L2.d+(b?' · best '+Math.floor(b/60)+':'+String(b%60).padStart(2,'0'):'')+'</small><span class="meta"><span>'+(open?(st.done[i]?'Cleared':'Open'):'Locked')+'</span><span class="st">'+(open?'&#9733;'.repeat(s)+'<span style="opacity:.3">'+'&#9733;'.repeat(3-s)+'</span>':'')+'</span></span></button>'}).join('');
  $('lakeList').querySelectorAll('.lk').forEach(b=>b.onclick=()=>{if(M.ok)Tone.start().catch(()=>{});startLevel(+b.dataset.i)});show('levels')}
+// ---------- boat inspection mini-game: Clean, Drain, Dry ----------
+const BG={on:false};
+const HITCH=['eur','var','hyd','curly','naiad','fan','belod','parrot','frog','chest','bladder','yfh'];
+const NATB=['nmil','lily','elodea','snaiad','clasp','wshield','lfh','spatter','coon','cbladder'];
+function startBoat(){if(mode!=='play')return;mode='boat';BG.on=true;show('boat');
+ const cv=$('bCv'),w=cv.clientWidth||600,h=cv.clientHeight||300,R=Math.max(24,Math.min(w,h)*.095);
+ const cand=[[.12,.79,'propeller'],[.15,.44,'motor'],[.3,.77,'trailer'],[.47,.72,'trailer'],[.62,.76,'trailer'],[.42,.87,'wheel'],[.9,.8,'anchor'],[.88,.52,'anchor rope'],[.4,.57,'hull'],[.6,.59,'hull'],[.75,.47,'bow'],[.27,.48,'deck']].sort(()=>Math.random()-.5);
+ const used=[[.215,.645]],spots=[];for(const c of cand){if(spots.length>=6)break;if(used.every(u=>Math.hypot((u[0]-c[0])*w,(u[1]-c[1])*h)>R*2.25)){spots.push(c);used.push(c)}}
+ const nInv=Math.min(spots.length-1,3+Math.floor(Math.random()*2)),inv=[...HITCH].sort(()=>Math.random()-.5).slice(0,nInv);
+ let nat=[...new Set(inv.flatMap(k=>(LOOK[k]||[]).filter(x=>S[x]&&!S[x].inv)))].sort(()=>Math.random()-.5);for(const x of [...NATB].sort(()=>Math.random()-.5))if(!nat.includes(x))nat.push(x);nat=nat.slice(0,spots.length-nInv);
+ const ks=[...inv,...nat].sort(()=>Math.random()-.5);
+ BG.items=spots.map(([x,y,where],i)=>({x,y,where,k:ks[i],rot:(Math.random()-.5)*.8,gone:0,fly:0,bad:0}));BG.mist=0;
+ BG.step='clean';BG.earned=0;BG.t0=performance.now();BG.drain=0;BG.dry=0;BG.msg='';
+ boatText();requestAnimationFrame(boatLoop)}
+function boatText(){const left=BG.items.filter(i=>!i.gone).length;
+ const invLeft=BG.items.filter(i=>!i.gone&&S[i.k].inv).length;
+ const T={clean:['1. CLEAN','Tap only the INVADERS stuck on the boat. Leave the natives! '+invLeft+' invader'+(invLeft===1?'':'s')+' left.','Even a tiny piece of an invader can start a whole new patch in another lake.'],
+  drain:['2. DRAIN','Tap the red drain plug at the back of the boat.','Lake water can carry invaders too, so drain the boat, motor and live well.'],
+  dry:['3. DRY','Tap the sun to dry the boat.','Let everything dry completely before you visit another lake.'],
+  done:['Boat inspected','You earned ⚡'+Math.max(0,BG.earned)+' energy'+(BG.mist?' ('+BG.mist+' native'+(BG.mist>1?'s':'')+' tapped by mistake)':' with no mistakes!')+' Clean, Drain, Dry stops invaders from spreading.','Real inspectors remove ALL plant pieces before launching. Knowing which ones are invaders lets you report them to Maine DEP.']}[BG.step];
+ $('bStep').textContent=T[0];$('bDo').textContent=BG.msg||T[1];$('bWhy').textContent=T[2];$('bEarn').textContent=(BG.earned<0?'-⚡':'+⚡')+Math.abs(BG.earned);
+ ['clean','drain','dry'].forEach((s,i)=>{const e=$('bDot'+i);e.className=BG.step===s?'now':(['clean','drain','dry','done'].indexOf(BG.step)>i?'ok':'')});
+ $('bGo').style.display=BG.step==='done'?'inline-block':'none'}
+function boatGeom(){const c=$('bCv'),w=c.clientWidth,h=c.clientHeight;return{c,w,h}}
+function boatLoop(now){if(!BG.on)return;requestAnimationFrame(boatLoop);const{c,w,h}=boatGeom();if(!w)return;const d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+ const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const t=now/1000,fdt=Math.min(.1,(now-(BG.last||now))/1000);BG.last=now;
+ // sky + ground
+ const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,BG.dry>0?'#9fd8f5':'#8cc9e8');sky.addColorStop(1,'#d9f1f8');g.fillStyle=sky;g.fillRect(0,0,w,h);
+ g.fillStyle='#8a8f86';g.fillRect(0,h*.88,w,h*.12);g.fillStyle='#a7ab9f';for(let i=0;i<w;i+=38)g.fillRect(i,h*.88,20,3);
+ // sun
+ const sunY=BG.step==='dry'||BG.step==='done'?h*(.22-.08*BG.dry):h*.2,sunR=Math.min(w,h)*.07;
+ if(BG.step==='dry'){const p=1+.12*Math.sin(t*6);g.fillStyle='rgba(255,220,90,.35)';g.beginPath();g.arc(w*.88,sunY,sunR*1.9*p,0,TAU);g.fill()}
+ g.fillStyle='#ffd23f';g.beginPath();g.arc(w*.88,sunY,sunR,0,TAU);g.fill();g.strokeStyle='#ffd23f';g.lineWidth=3;for(let k=0;k<8;k++){const a=k*TAU/8+t*.4;g.beginPath();g.moveTo(w*.88+Math.cos(a)*sunR*1.25,sunY+Math.sin(a)*sunR*1.25);g.lineTo(w*.88+Math.cos(a)*sunR*1.6,sunY+Math.sin(a)*sunR*1.6);g.stroke()}
+ if(BG.step==='dry'){g.fillStyle='#7a4a00';g.font='700 '+Math.round(sunR*.55)+'px Fredoka,sans-serif';g.textAlign='center';g.fillText('TAP',w*.88,sunY+sunR*.2)}
+ // trailer
+ g.strokeStyle='#4a4f57';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(w*.2,h*.74);g.lineTo(w*.95,h*.74);g.lineTo(w*.99,h*.8);g.stroke();
+ g.strokeStyle='#6b4a2a';g.lineWidth=7;g.beginPath();g.moveTo(w*.3,h*.71);g.lineTo(w*.72,h*.71);g.stroke();
+ for(const wx of [.33,.43]){g.fillStyle='#22252a';g.beginPath();g.arc(w*wx,h*.83,h*.065,0,TAU);g.fill();g.fillStyle='#9aa0a8';g.beginPath();g.arc(w*wx,h*.83,h*.028,0,TAU);g.fill()}
+ // hull
+ g.fillStyle='#f4f6f8';g.beginPath();g.moveTo(w*.18,h*.42);g.lineTo(w*.86,h*.42);g.quadraticCurveTo(w*.84,h*.6,w*.72,h*.68);g.lineTo(w*.2,h*.68);g.closePath();g.fill();
+ g.fillStyle='#d64545';g.beginPath();g.moveTo(w*.18,h*.5);g.lineTo(w*.855,h*.5);g.lineTo(w*.85,h*.54);g.lineTo(w*.18,h*.54);g.closePath();g.fill();
+ g.fillStyle='#2a6fb5';g.fillRect(w*.32,h*.33,w*.18,h*.09);g.fillStyle='#bfe3ff';g.fillRect(w*.34,h*.345,w*.14,h*.05);
+ g.fillStyle='#1f2a36';g.font='700 '+Math.round(h*.05)+'px Fredoka,sans-serif';g.textAlign='left';g.fillText('ME 4471 LL',w*.56,h*.63);
+ // wet drips on hull until dry
+ const wet=BG.step==='dry'?1-BG.dry:(BG.step==='done'?0:1);if(wet>0){g.fillStyle='rgba(90,170,230,'+(.7*wet).toFixed(2)+')';for(let i=0;i<9;i++){const x=w*(.24+i*.065),y=h*(.58+((i*37)%10)/100)+((t*30+i*13)%18);g.beginPath();g.ellipse(x,y,3,5,0,0,TAU);g.fill()}}
+ // motor
+ g.fillStyle='#30353c';g.fillRect(w*.1,h*.36,w*.08,h*.14);g.fillStyle='#4a5260';g.fillRect(w*.13,h*.5,w*.025,h*.22);
+ g.save();g.translate(w*.135,h*.76);g.rotate(t*(BG.step==='clean'?0:3));g.fillStyle='#8b939e';for(let k=0;k<3;k++){g.rotate(TAU/3);g.beginPath();g.ellipse(0,-h*.035,h*.018,h*.035,0,0,TAU);g.fill()}g.restore();
+ // anchor + rope
+ g.strokeStyle='#b58b4a';g.lineWidth=3;g.beginPath();g.moveTo(w*.84,h*.43);g.quadraticCurveTo(w*.9,h*.55,w*.9,h*.7);g.stroke();
+ g.strokeStyle='#5a6068';g.lineWidth=5;g.beginPath();g.moveTo(w*.9,h*.7);g.lineTo(w*.9,h*.8);g.moveTo(w*.86,h*.77);g.quadraticCurveTo(w*.9,h*.84,w*.94,h*.77);g.stroke();
+ // drain plug
+ const px=w*.215,py=h*.645;const pulse=BG.step==='drain'?1+.25*Math.sin(t*8):1;
+ if(BG.step==='drain'){g.fillStyle='rgba(255,80,80,.3)';g.beginPath();g.arc(px,py,h*.06*pulse,0,TAU);g.fill()}
+ g.fillStyle=BG.drain>0?'#555':'#e03b3b';g.beginPath();g.arc(px,py,h*.026,0,TAU);g.fill();
+ if(BG.drain>0&&BG.drain<1){g.fillStyle='rgba(70,150,220,.85)';for(let k=0;k<14;k++){const q=((t*2.2+k/14)%1);g.beginPath();g.arc(px-q*w*.03,py+q*h*.25,3.2,0,TAU);g.fill()}}
+ if(BG.drain>0){g.fillStyle='rgba(70,150,220,'+(.5*Math.min(1,BG.drain)*(1-BG.dry)).toFixed(2)+')';g.beginPath();g.ellipse(px-w*.03,h*.9,w*.07*Math.min(1,BG.drain),h*.02,0,0,TAU);g.fill()}
+ // plant pieces
+ const R=Math.max(24,Math.min(w,h)*.095);
+ for(const it of BG.items){if(it.gone&&it.fly>=1)continue;let x=it.x*w,y=it.y*h,s=1,a=1;if(it.gone){it.fly=Math.min(1,it.fly+fdt*2.5);x+=(w*.04-x)*it.fly;y+=(h*.12-y)*it.fly-Math.sin(it.fly*Math.PI)*h*.2;s=1-it.fly*.6;a=1-it.fly}
+  g.save();g.globalAlpha=a;g.translate(x,y);g.scale(s,s);
+  if(!it.gone){g.fillStyle='rgba(255,235,59,'+(.25+.15*Math.sin(t*4+it.x*9)).toFixed(2)+')';g.beginPath();g.arc(0,0,R*1.18,0,TAU);g.fill()}
+  g.fillStyle='#fff';g.strokeStyle=it.bad>0?'#e03b3b':'#2f6f3a';g.lineWidth=it.bad>0?4:2.5;g.beginPath();g.arc(0,0,R,0,TAU);g.fill();g.stroke();
+  g.save();g.beginPath();g.arc(0,0,R-2,0,TAU);g.clip();if(PH[it.k]){cover(g,PH[it.k],-R,-R,R*2,R*2)}else{g.rotate(it.rot);try{D[it.k](g,R*.8)}catch(e){}}g.restore();
+  if(it.bad>0){it.bad=Math.max(0,it.bad-fdt*.9);g.fillStyle='rgba(224,59,59,'+(.85*Math.min(1,it.bad*2)).toFixed(2)+')';g.font='700 '+Math.round(R*.5)+'px Fredoka,sans-serif';g.textAlign='center';g.fillText('NATIVE',0,-R-6)}
+  g.restore()}
+ // trash bin
+ const bw=Math.max(46,w*.07);g.fillStyle='#2f6f3a';g.fillRect(8,h*.05,bw,h*.14);g.fillStyle='#244f2c';g.fillRect(4,h*.04,bw+8,h*.025);g.fillStyle='#fff';g.font='700 '+Math.max(10,Math.round(h*.035))+'px Fredoka,sans-serif';g.textAlign='center';g.fillText('TRASH',8+bw/2,h*.13);
+ // timers
+ if(BG.drain>0&&BG.drain<1){BG.drain=Math.min(1,BG.drain+fdt/1.5);if(BG.drain>=1){BG.step='dry';BG.msg='';boatText()}}
+ if(BG.dry>0&&BG.dry<1){BG.dry=Math.min(1,BG.dry+fdt/1.3);if(BG.dry>=1){BG.step='done';BG.msg='';const fast=(performance.now()-BG.t0)<25000;BG.earned+=10;st.funds+=10;save();$('hCoins').textContent='⚡'+st.funds;try{sfx.win()}catch(e){}boatText()}}}
+function boatTap(e){if(!BG.on)return;const{c,w,h}=boatGeom(),b=c.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;e.preventDefault();
+ if(BG.step==='clean'){const r=Math.max(24,Math.min(w,h)*.095)+8;let best=null,bd=1e9;for(const it of BG.items){if(it.gone)continue;const dd=Math.hypot(it.x*w-x,it.y*h-y);if(dd<r&&dd<bd){bd=dd;best=it}}
+  if(best&&!S[best.k].inv){best.bad=1;BG.mist++;const l=Math.min(st.funds,2);st.funds-=l;BG.earned-=l;save();$('hCoins').textContent='⚡'+st.funds;see(best.k);try{sfx.bad()}catch(e){}BG.msg='Oops! That is '+S[best.k].n+', a NATIVE plant. -⚡2. Tip: '+TIPK[best.k]+'.';boatText()}
+  else if(best){best.gone=1;BG.earned+=3;st.funds+=3;save();$('hCoins').textContent='⚡'+st.funds;see(best.k);master(best.k);try{sfx.good()}catch(e){}BG.msg='Removed '+S[best.k].n+' (invader) from the '+best.where+'! +⚡3';
+   if(BG.items.every(i=>i.gone||!S[i.k].inv)){BG.step='drain';setTimeout(()=>{BG.msg='';boatText()},1400)}boatText()}else{BG.msg='Tap the plant bubbles on the boat.';boatText()}}
+ else if(BG.step==='drain'){if(Math.hypot(w*.215-x,h*.645-y)<Math.max(34,h*.1)){BG.drain=.01;try{sfx.ping()}catch(e){}BG.msg='Draining... water is pouring out!';boatText()}else{BG.msg='Find the red drain plug at the back (left) of the boat.';boatText()}}
+ else if(BG.step==='dry'){if(BG.dry===0&&(Math.hypot(w*.88-x,h*.2-y)<Math.max(44,h*.16)||y<h*.45&&x>w*.7)){BG.dry=.01;BG.msg='The sun is drying the boat...';boatText()}else if(BG.dry===0){BG.msg='Tap the sun in the top right corner.';boatText()}}}
+function endBoat(){BG.on=false;show('');mode='play';hud()}
+
 let AQ=null,askStreak=0;
 const FACTQ=k=>S[k].f.replace(new RegExp(S[k].n,'gi'),'This plant');
 function openAsk(){if(mode!=='play'&&mode!=='asking')return;mode='asking';show('ask');askQ()}
@@ -817,6 +909,7 @@ function endTest(){const s=TS.ok;st.tests.push({d:new Date().toLocaleDateString(
 function showCert(back){const best=Math.max(...st.tests.map(t=>t.s));$('tBody').innerHTML='<div class="cert"><div class="small">This certifies that</div><input id="certName" maxlength="30" placeholder="Type your name" value="'+(st.certName||'').replace(/[<>"&]/g,'')+'"><div class="big" style="margin-top:10px">Certified Lake Spotter</div><p>can tell Maine\'s aquatic invaders from native species, scoring <b>'+best+'/10</b> on the Spotter Test.</p><p class="small">Lake Legends · '+new Date().toLocaleDateString()+' · Clean, Drain, Dry!</p></div><p class="small">Take a screenshot to share or print it.</p><button class="btn alt" id="cBack">Back</button>';
  $('certName').oninput=e=>{st.certName=e.target.value;save()};$('cBack').onclick=()=>testIntro(back)}
 function setMute(){$('muteBtn').textContent=st.muted?'Music off':'Music on';if(M.ok&&M.ready)Tone.Destination.mute=!!st.muted}
+$('bCv').addEventListener('pointerdown',boatTap);$('bGo').onclick=endBoat;
 $('askBtn').onclick=e=>{e.preventDefault();openAsk()};$('askBtn').onpointerdown=e=>e.stopPropagation();$('askMore').onclick=askQ;$('askGo').onclick=closeAsk;
 $('testBtn1').onclick=()=>testIntro(()=>show('start'));$('testBtn2').onclick=()=>testIntro(showLevels);
 $('playBtn').onclick=()=>{if(M.ok)Tone.start().catch(()=>{});showLevels()};
