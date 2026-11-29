@@ -28,6 +28,9 @@ body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 Fredoka,syst
 #app{display:flex;flex-direction:column;height:100%}
 #hud{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px max(3vw,12px);background:var(--deep)}
 #hud b{font-weight:700}
+#hud{flex-wrap:nowrap}#hud>*{flex:none}#hud #prog{flex:1 1 auto;min-width:50px}
+@media (max-width:900px){#hud{gap:6px 9px;font-size:14px;padding:6px 10px}#hud .hbtn{padding:6px 9px;font-size:13px}#hTime{display:none}}
+@media (max-width:640px){#hLake{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hCards{display:none}}
 .hp{display:flex;gap:4px}.hp span{width:16px;height:16px;border-radius:50%;background:var(--bad)}.hp span.off{background:#ffffff26}
 #prog{flex:1 1 120px;height:12px;border-radius:8px;background:#ffffff22;overflow:hidden;position:relative}
 #prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fd1a5,#9be15d)}
@@ -398,6 +401,18 @@ function musicInit(){if(!M.ok||M.ready)return;M.ready=1;
   if(M.level>=2){[0,1.5,2,3].forEach((b,j)=>M.brass.triggerAttackRelease(c.p.slice(1).map(n=>Tone.Frequency(n).transpose(12).toNote()),j===3?'4n':'8n',t+b*q,.7))}
   bar++},'1m');
  Tone.Transport.bpm.value=118;M.loop.start(0)}
+// ---- iPad / iPhone / tablet audio fixes ----
+// 1) play even when the iPad's silent switch is on (Safari 16.4+)
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+// 2) unlock audio on the very first touch (needed on iOS: sound must start inside a tap)
+let audioUnlocked=false;
+function unlockAudio(){if(!M.ok)return;try{const ctx=Tone.getContext().rawContext;
+  if(ctx.state!=='running'){Tone.start().catch(()=>{});try{ctx.resume&&ctx.resume()}catch(e){}}
+  if(!audioUnlocked){const b=ctx.createBuffer(1,1,22050),src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);src.start(0);audioUnlocked=true}
+  if(M.on&&Tone.Transport.state!=='started')Tone.Transport.start('+0.05')}catch(e){}}
+['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+// 3) when you leave the app and come back, iOS pauses the sound: wake it up again
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){unlockAudio()}else if(mode==='play'){pauseGame()}});
 async function musicStart(){if(!M.ok)return;try{await Tone.start()}catch(e){return}musicInit();Tone.Destination.mute=!!st.muted;if(!M.on){M.on=true;Tone.Transport.start('+0.05')}}
 function musicStop(){if(M.ok&&M.on){M.on=false;try{Tone.Transport.stop();M.pad&&M.pad.releaseAll();M.brass&&M.brass.releaseAll();M.choir&&M.choir.releaseAll()}catch(e){console.error(e)}}}
 const sfx={
@@ -489,7 +504,7 @@ function build(li){const R=rng(li*7919+11),O=[];let X=0;const lv=LAKES[li];
 let L=null,lake=0,mode='menu',P=null,keys={},last=0,cam={x:0},cp=null,wave=null,run=null,parts=[];
 const PW=26,PH2=42,GRAV=2300,JV=840,J2=860,MAXV=380;
 function startLevel(i,skip){if(!skip&&!st.intro[i]){showIntro(i);return}$('flash').className='';lake=i;L=build(i);run={coins:0,cards:new Set(),falls:0,hearts:3+upl('heart'),bounce:st.pet==='trout'?1:0,pet:null,t:0,funds0:st.funds,forks:0,lost:0,met:new Set(),boost:0,freeze:0,magnet:0,triple:0,shield:upl('shield')?1:0};cp={x:120,y:WL-40};respawn(true);show('');mode='play';musicStart();M.level=1;
- $('hLake').textContent=LAKES[i].n;toast('Run! The Green Wave is coming. Power-ups are on the left (keys 1 to 8).','',3000);renderPows();hud()}
+ $('hLake').textContent=LAKES[i].n;toast('Run! The Green Wave is coming. Power-ups are on the left '+(touchy?'(tap to use).':'(keys 1 to 8).'),'',3000);renderPows();hud()}
 function showIntro(i){const pool=[...new Set(LAKES[i].pool.flatMap(t=>HAZ_SP[t]||[]))].slice(0,4);$('inTitle').textContent='Know before you go: '+LAKES[i].n;
  $('inCards').innerHTML=pool.map(k=>{const s=S[k];return'<div class="c '+(s.inv?'inv':'nat')+'"><canvas data-k="'+k+'"></canvas><h3>'+s.n+'</h3><span class="tag '+(s.inv?'':'g')+'">'+(s.inv?'INVADER: danger':'NATIVE: safe')+'</span><p style="margin:6px 0 0"><b>How to spot it:</b> '+TIPK[k]+'</p></div>'}).join('')+'<div class="c"><h3>Plus Spot-it forks</h3><p>A photo appears. Invader? Go HIGH. Native? Stay LOW.</p></div>';
  show('intro');paintAll($('inCards'));pool.forEach(k=>see(k));$('inGo').onclick=()=>{st.intro[i]=1;save();startLevel(i,true)}}
