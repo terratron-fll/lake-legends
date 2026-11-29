@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4a66">
 <link rel="icon" href="icons/icon-192.png">
@@ -126,6 +126,9 @@ h3.sec{text-align:left;margin:14px 0 6px;font-size:20px}
 #askBtn{position:absolute;right:8px;top:8px;z-index:3;display:none;background:#ffc83d;color:#2a1300;border:3px solid #fff;border-radius:14px;padding:8px 14px;font:700 15px/1.15 Fredoka,sans-serif;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #b3861a}
 @media (max-height:520px){#boat .panel{padding:10px 14px}#boat h2{display:none}#boat .top{margin:0}#bCv{height:calc(100vh - 175px)!important;min-height:150px}#boat p{margin:4px 0!important;font-size:14px}#boat .bsteps{margin:2px 0 6px}}
 #hCoins.lowE{color:#ff5a5a!important;animation:lowE .7s infinite}@keyframes lowE{50%{opacity:.35}}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+#wrap{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select,textarea{font-size:16px!important;-webkit-user-select:text;user-select:text}
 .bsteps{display:flex;gap:8px;justify-content:center;margin:4px 0 8px}.bsteps span{padding:4px 12px;border-radius:999px;background:#e9eef2;color:#55606b;font-weight:600;font-size:14px}.bsteps span.now{background:#ff8a3d;color:#fff}.bsteps span.ok{background:#35b36b;color:#fff}
 #askBtn small{font-weight:600;font-size:12px}
 #askBtn.on{display:block}
@@ -483,8 +486,11 @@ const FORKPOOL=['eur','naiad','var','hyd','curly','frog','chest','bladder','parr
 // ---------- canvas ----------
 const cv=document.getElementById('game'),cx=cv.getContext('2d');
 let W=0,H=0,DPR=1,Z=1;const WL=440;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;Z=Math.max(.5,Math.min(1.5,H/600,W/720))}
+let zW=0,zH=0;function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;const tch=('ontouchstart' in window)||navigator.maxTouchPoints>0;if(tch&&zW===W&&zH&&Math.abs(H-zH)/zH<.22)return;zW=W;zH=H;Z=Math.max(.5,Math.min(1.5,H/600,W/720))}
 const ro=new ResizeObserver(resize);ro.observe(cv);
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 const $=id=>document.getElementById(id);
 const ovs=['start','levels','pause','res','shop','guide','experts','intro','check','test','ask','boat'];
 function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));$('pad').classList.toggle('on',id===''&&touchy);const pw=$('pows');if(pw)pw.classList.toggle('on',id==='');const ab=$('askBtn');if(ab)ab.classList.toggle('on',id==='');if(id==='')setTimeout(()=>{try{renderPows()}catch(e){}},0)}
