@@ -30,7 +30,9 @@ body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 Fredoka,syst
 #hud b{font-weight:700}
 #hud{flex-wrap:nowrap}#hud>*{flex:none}#hud #prog{flex:1 1 auto;min-width:50px}
 @media (max-width:900px){#hud{gap:6px 9px;font-size:14px;padding:6px 10px}#hud .hbtn{padding:6px 9px;font-size:13px}#hTime{display:none}}
-@media (max-width:640px){#hLake{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hCards{display:none}}
+@media (max-width:640px){#hLake{display:none}#hCards{display:none}#hud{gap:6px;padding:6px 8px;font-size:13px}#hud .hbtn{padding:6px 8px;font-size:12px;min-height:34px}.hp{gap:3px}.hp span{width:12px;height:12px}#hud #prog{min-width:24px}
+ #wrap #askBtn{padding:5px 10px;font-size:13px;min-height:44px}#wrap #toast{top:64px;max-width:calc(100% - 130px);left:auto;right:8px;transform:none;font-size:14px;padding:7px 12px}}
+@media (max-width:640px) and (max-height:500px){#wrap #toast{top:8px;right:auto;left:50%;transform:translateX(-50%);max-width:46%}}
 .hp{display:flex;gap:4px}.hp span{width:16px;height:16px;border-radius:50%;background:var(--bad)}.hp span.off{background:#ffffff26}
 #prog{flex:1 1 120px;height:12px;border-radius:8px;background:#ffffff22;overflow:hidden;position:relative}
 #prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fd1a5,#9be15d)}
@@ -44,6 +46,7 @@ body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 Fredoka,syst
 #pad div{display:flex;gap:10px}
 #pad button{pointer-events:auto;width:78px;height:78px;border-radius:50%;border:3px solid #ffffffaa;background:#00000055;color:#fff;font:700 18px Fredoka,sans-serif;touch-action:none}
 #pad #bJ{width:96px;height:96px;background:#ff8a3dcc}
+@media (max-height:500px){#pad{bottom:6px}#pad button{width:58px;height:58px;font-size:16px;background:#00000040}#pad #bJ{width:70px;height:70px}#pad div{gap:8px}#wrap #pows{gap:4px}}
 .ov{position:absolute;inset:0;display:none;align-items:flex-start;justify-content:center;padding:16px;background:#04161de0;overflow:auto;z-index:4}
 .ov.on{display:flex}
 .panel{margin:auto;background:var(--card);color:var(--cardink);border-radius:22px;padding:clamp(18px,4vw,30px);max-width:660px;width:100%;box-shadow:0 20px 60px #0008;text-align:center}
@@ -508,7 +511,7 @@ function build(li){const R=rng(li*7919+11),O=[];let X=0;const lv=LAKES[li];
 let L=null,lake=0,mode='menu',P=null,keys={},last=0,cam={x:0},cp=null,wave=null,run=null,parts=[];
 const PW=26,PH2=42,GRAV=2300,JV=840,J2=860,MAXV=380;
 function startLevel(i,skip){if(!skip&&!st.intro[i]){showIntro(i);return}$('flash').className='';lake=i;L=build(i);run={coins:0,cards:new Set(),falls:0,hearts:3+upl('heart'),bounce:st.pet==='trout'?1:0,pet:null,t:0,funds0:st.funds,forks:0,lost:0,met:new Set(),boost:0,freeze:0,magnet:0,triple:0,shield:upl('shield')?1:0};cp={x:120,y:WL-40};respawn(true);show('');mode='play';musicStart();M.level=1;
- $('hLake').textContent=LAKES[i].n;toast('Run! The Green Wave is coming. Power-ups are on the left '+(touchy?'(tap to use).':'(keys 1 to 8).'),'',3000);renderPows();hud()}
+ $('hLake').textContent=LAKES[i].n;toast('Run! The Green Wave is coming. Power-ups are on the left '+(touchy?'(tap to use).':'(keys 1 to 8).'),'',3000);if(touchy&&innerHeight>innerWidth*1.1)setTimeout(()=>{if(mode==='play'&&innerHeight>innerWidth*1.1)toast('Tip: turn your phone sideways to see more of the lake!','good',3500)},3300);renderPows();hud()}
 function showIntro(i){const pool=[...new Set(LAKES[i].pool.flatMap(t=>HAZ_SP[t]||[]))].slice(0,4);$('inTitle').textContent='Know before you go: '+LAKES[i].n;
  $('inCards').innerHTML=pool.map(k=>{const s=S[k];return'<div class="c '+(s.inv?'inv':'nat')+'"><canvas data-k="'+k+'"></canvas><h3>'+s.n+'</h3><span class="tag '+(s.inv?'':'g')+'">'+(s.inv?'INVADER: danger':'NATIVE: safe')+'</span><p style="margin:6px 0 0"><b>How to spot it:</b> '+TIPK[k]+'</p></div>'}).join('')+'<div class="c"><h3>Plus Spot-it forks</h3><p>A photo appears. Invader? Go HIGH. Native? Stay LOW.</p></div>';
  show('intro');paintAll($('inCards'));pool.forEach(k=>see(k));$('inGo').onclick=()=>{st.intro[i]=1;save();startLevel(i,true)}}
@@ -716,7 +719,8 @@ function frameBody(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;cx.s
  for(const r of rings){r.t+=dt;cx.strokeStyle='rgba(255,255,255,'+Math.max(0,1-r.t*2.5)+')';cx.lineWidth=3;cx.beginPath();cx.ellipse(sx(r.x),sy(r.y),(14+r.t*90)*Z,(4+r.t*25)*Z,0,0,TAU);cx.stroke()}rings=rings.filter(r=>r.t<.4);
  for(const q of pops){q.t+=dt;cx.globalAlpha=Math.max(0,1-q.t/1.2);cx.font='700 '+Math.round((q.small?16:26)*Z)+'px Fredoka,sans-serif';cx.textAlign='center';cx.lineWidth=5;cx.strokeStyle='#0009';cx.strokeText(q.s,sx(q.x),sy(q.y)-q.t*50);cx.fillStyle='#ff6b5e';cx.fillText(q.s,sx(q.x),sy(q.y)-q.t*50);cx.globalAlpha=1}pops=pops.filter(q=>q.t<1.2);
  drawWave(now);drawNight(now);
- if(mode==='play'&&st.funds<=0){cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(0,H*.38,W,90);cx.fillStyle='#ffc83d';cx.font='700 '+Math.round(Math.min(30,W/22))+'px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('OUT OF ENERGY! You are frozen.',W/2,H*.38+38);cx.fillStyle='#fff';cx.font='600 '+Math.round(Math.min(18,W/30))+'px Fredoka,sans-serif';cx.fillText('Tap "Answer a question" (top right) to earn ⚡10 and keep moving.',W/2,H*.38+68)}}
+ if(mode==='play'&&st.funds<=0){const narrow=W<640,bh=narrow?110:90;cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(0,H*.38,W,bh);cx.fillStyle='#ffc83d';cx.font='700 '+Math.round(Math.min(30,W/19))+'px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('OUT OF ENERGY! You are frozen.',W/2,H*.38+36);cx.fillStyle='#fff';const f2=Math.round(Math.min(18,W/24));cx.font='600 '+f2+'px Fredoka,sans-serif';
+ if(narrow){cx.fillText('Tap "Answer a question" (top right)',W/2,H*.38+36+f2*1.6);cx.fillText('to earn ⚡10 and keep moving.',W/2,H*.38+36+f2*2.9)}else cx.fillText('Tap "Answer a question" (top right) to earn ⚡10 and keep moving.',W/2,H*.38+68)}}
 requestAnimationFrame(frame);
 
 // ---------- input ----------

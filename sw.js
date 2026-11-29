@@ -1,5 +1,5 @@
 // Lake Legends offline helper
-const CACHE='lake-legends-v11';
+const CACHE='lake-legends-v12';
 const FILES=["./", "index.html", "tone.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "images/bladder.jpg", "images/chest.jpg", "images/curly.jpg", "images/eur.jpg", "images/frog.jpg", "images/hyd.jpg", "images/lily.jpg", "images/naiad.jpg", "images/nmil.jpg", "images/parrot.jpg", "images/var.jpg"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
